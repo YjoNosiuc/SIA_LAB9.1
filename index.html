@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>JobBoard — Find Your Next Role</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --card: #13131a;
+      --border: #1f1f2e;
+      --accent: #6c63ff;
+      --accent2: #ff6584;
+      --text: #e8e8f0;
+      --muted: #6b6b80;
+      --green: #00d4aa;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 2.5rem;
+      border-bottom: 1px solid var(--border);
+      position: sticky; top: 0;
+      background: rgba(10,10,15,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 100;
+    }
+    .logo {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.4rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      margin-left: 1.5rem;
+      font-size: 0.9rem;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 5rem 2rem 3rem;
+      position: relative;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 50%;
+      transform: translateX(-50%);
+      width: 600px; height: 300px;
+      background: radial-gradient(ellipse, rgba(108,99,255,0.15) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      font-weight: 800;
+      line-height: 1.1;
+      margin-bottom: 1rem;
+    }
+    .hero h1 span {
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 480px;
+      margin: 0 auto 2rem;
+    }
+    .tag-row {
+      display: flex;
+      gap: 0.5rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .tag {
+      background: var(--border);
+      color: var(--muted);
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      border: 1px solid rgba(108,99,255,0.2);
+    }
+
+    /* STATS BAR */
+    .stats {
+      display: flex;
+      justify-content: center;
+      gap: 3rem;
+      padding: 1.5rem;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 3rem;
+    }
+    .stat { text-align: center; }
+    .stat-num {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .stat-label { font-size: 0.78rem; color: var(--muted); margin-top: 0.1rem; }
+
+    /* JOBS GRID */
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 1.5rem 5rem; }
+    .section-label {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+    }
+    #jobs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.2rem;
+    }
+    .job-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.6rem;
+      transition: border-color 0.25s, transform 0.25s, box-shadow 0.25s;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      animation: fadeUp 0.5s ease both;
+    }
+    .job-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+    .job-card:hover {
+      border-color: rgba(108,99,255,0.4);
+      transform: translateY(-4px);
+      box-shadow: 0 12px 40px rgba(108,99,255,0.12);
+    }
+    .job-card:hover::before { opacity: 1; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .job-card:nth-child(1) { animation-delay: 0.05s; }
+    .job-card:nth-child(2) { animation-delay: 0.12s; }
+    .job-card:nth-child(3) { animation-delay: 0.19s; }
+    .job-card:nth-child(4) { animation-delay: 0.26s; }
+    .job-card:nth-child(5) { animation-delay: 0.33s; }
+
+    .job-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.8rem; }
+    .job-badge {
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 0.25rem 0.65rem;
+      border-radius: 999px;
+      background: rgba(0, 212, 170, 0.12);
+      color: var(--green);
+      border: 1px solid rgba(0,212,170,0.25);
+    }
+    .job-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-bottom: 0.4rem;
+      color: var(--text);
+    }
+    .job-salary {
+      font-size: 0.85rem;
+      color: var(--accent);
+      font-weight: 500;
+      margin-bottom: 0.8rem;
+    }
+    .job-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 1rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .skills-wrap { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 1.2rem; }
+    .skill-pill {
+      font-size: 0.72rem;
+      padding: 0.22rem 0.65rem;
+      background: rgba(108,99,255,0.1);
+      border: 1px solid rgba(108,99,255,0.2);
+      color: #a09aff;
+      border-radius: 999px;
+    }
+    .job-footer { display: flex; justify-content: space-between; align-items: center; }
+    .deadline { font-size: 0.75rem; color: var(--muted); }
+    .btn-view {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1.1rem;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+      text-decoration: none;
+    }
+    .btn-view:hover { opacity: 0.85; transform: scale(1.03); }
+
+    /* LOADING / ERROR */
+    .loader {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+      padding: 4rem;
+      color: var(--muted);
+      grid-column: 1/-1;
+    }
+    .spinner {
+      width: 36px; height: 36px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* EMPTY / ERROR */
+    .empty-state {
+      grid-column: 1/-1;
+      text-align: center;
+      padding: 3rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">⚡ JobBoard</div>
+  <div class="nav-links">
+    <a href="index.html">Jobs</a>
+    <a href="#" style="color:var(--accent)">Post a Job</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="tag-row">
+    <span class="tag">🟢 Live Listings</span>
+    <span class="tag">Powered by Supabase</span>
+  </div>
+  <h1>Find Your <span>Next Role</span><br/>Worth Waking Up For</h1>
+  <p>Curated tech opportunities. Apply directly. No middleman, no noise.</p>
+</div>
+
+<div class="stats">
+  <div class="stat"><div class="stat-num" id="job-count">—</div><div class="stat-label">Open Roles</div></div>
+  <div class="stat"><div class="stat-num">100%</div><div class="stat-label">Remote-Friendly</div></div>
+  <div class="stat"><div class="stat-num">0</div><div class="stat-label">Recruiter Fees</div></div>
+</div>
+
+<div class="container">
+  <div class="section-label">All Open Positions</div>
+  <div id="jobs-grid">
+    <div class="loader"><div class="spinner"></div><span>Fetching jobs...</span></div>
+  </div>
+</div>
+
+<script>
+  // ── REPLACE THESE WITH YOUR OWN VALUES ──────────────────────
+  const SUPABASE_URL = 'https://waurvejbtqvvodbggwdc.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_qS1PYR_O4lG44XFhLM7IhA_sYbGP3hY';
+  // ────────────────────────────────────────────────────────────
+
+  async function loadJobs() {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/jobs?select=*`, {
+        headers: {
+          'apikey': SUPABASE_KEY,
+          'Authorization': `Bearer ${SUPABASE_KEY}`
+        }
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const jobs = await res.json();
+      renderJobs(jobs);
+    } catch (err) {
+      document.getElementById('jobs-grid').innerHTML =
+        `<div class="empty-state">⚠️ Could not load jobs: ${err.message}<br/><small>Check your Supabase URL and API key.</small></div>`;
+    }
+  }
+
+  function renderJobs(jobs) {
+    const grid = document.getElementById('jobs-grid');
+    document.getElementById('job-count').textContent = jobs.length;
+
+    if (jobs.length === 0) {
+      grid.innerHTML = `<div class="empty-state">No job listings found. Add some in Supabase!</div>`;
+      return;
+    }
+
+    grid.innerHTML = jobs.map(job => {
+      // skills can be stored as array or comma string
+      let skills = [];
+      if (Array.isArray(job.skills)) skills = job.skills;
+      else if (job.skills) skills = job.skills.toString().split(',').map(s => s.trim());
+
+      const salary = job.salary
+        ? `₱${Number(job.salary).toLocaleString()} / yr`
+        : 'Salary TBD';
+      const deadline = job.ends_at
+        ? `Closes ${new Date(job.ends_at).toLocaleDateString('en-PH', {month:'short',day:'numeric'})}`
+        : '';
+
+      return `
+        <div class="job-card" onclick="window.location='job.html?id=${job.id}'">
+          <div class="job-header">
+            <span class="job-badge">🟢 Open</span>
+          </div>
+          <div class="job-title">${escHtml(job.position || job.title || 'Untitled')}</div>
+          <div class="job-salary">${salary}</div>
+          <div class="job-desc">${escHtml(job.description || '')}</div>
+          ${skills.length ? `<div class="skills-wrap">${skills.map(s=>`<span class="skill-pill">${escHtml(s)}</span>`).join('')}</div>` : ''}
+          <div class="job-footer">
+            <span class="deadline">${deadline}</span>
+            <a class="btn-view" href="job.html?id=${job.id}">View Job →</a>
+          </div>
+        </div>`;
+    }).join('');
+  }
+
+  function escHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  loadJobs();
+</script>
+</body>
+</html>
